@@ -1,0 +1,81 @@
+koridor/
+├── .gitignore
+├── pyproject.toml
+├── config/
+│   ├── nodes.yaml
+│   ├── sectors.yaml
+│   ├── corridors.yaml
+│   └── filter_matrix.yaml
+├── src/
+│   └── cis/
+│       ├── __init__.py
+│       ├── config_models.py
+│       ├── storage.py
+│       ├── filters.py
+│       ├── decision_engine.py
+│       └── briefing.py
+├── tests/
+│   └── test_decision_engine.py
+└── data/          # ignorada en git, contiene cis.db
+
+
+PYTHONPATH=$(pwd) python -c "
+import feedparser
+from src.cis.ingest.gcaptain_source import GCaptainSource, KEYWORDS_SHIPPING_GLOBAL
+from src.cis.ingest.maritime_executive_source import MaritimeExecutiveSource, KEYWORDS_REGULATION
+from src.cis.ingest.splash247_source import Splash247Source, KEYWORDS_SHIPPING_ASIA
+
+# Diagnóstico gCaptain
+print('=== gCaptain ===')
+feed = feedparser.parse('https://feeds.feedburner.com/gcaptain')
+print(f'Total entradas en feed: {len(feed.entries)}')
+if feed.entries:
+    sample = feed.entries[0]
+    print(f'Primera entrada: {sample.get(\"title\", \"\")}')
+    text = f'{sample.get(\"title\", \"\")} {sample.get(\"summary\", \"\")}'.lower()
+    matches = [kw for kw in KEYWORDS_SHIPPING_GLOBAL if kw in text]
+    print(f'Keywords encontradas: {matches}')
+    print(f'Score: {len(matches)}')
+
+gc = GCaptainSource(min_relevance=2)
+print(f'Entradas con min_relevance=2: {len(gc.fetch())}')
+
+gc_low = GCaptainSource(min_relevance=1)
+print(f'Entradas con min_relevance=1: {len(gc_low.fetch())}')
+
+# Diagnóstico Maritime Executive
+print('\n=== Maritime Executive ===')
+feed = feedparser.parse('https://www.maritime-executive.com/feed')
+print(f'Total entradas en feed: {len(feed.entries)}')
+if feed.entries:
+    sample = feed.entries[0]
+    print(f'Primera entrada: {sample.get(\"title\", \"\")}')
+    text = f'{sample.get(\"title\", \"\")} {sample.get(\"summary\", \"\")}'.lower()
+    matches = [kw for kw in KEYWORDS_REGULATION if kw in text]
+    print(f'Keywords encontradas: {matches}')
+    print(f'Score: {len(matches)}')
+
+me = MaritimeExecutiveSource(min_relevance=2)
+print(f'Entradas con min_relevance=2: {len(me.fetch())}')
+
+me_low = MaritimeExecutiveSource(min_relevance=1)
+print(f'Entradas con min_relevance=1: {len(me_low.fetch())}')
+
+# Diagnóstico Splash247
+print('\n=== Splash247 ===')
+feed = feedparser.parse('https://splash247.com/feed/')
+print(f'Total entradas en feed: {len(feed.entries)}')
+if feed.entries:
+    sample = feed.entries[0]
+    print(f'Primera entrada: {sample.get(\"title\", \"\")}')
+    text = f'{sample.get(\"title\", \"\")} {sample.get(\"summary\", \"\")}'.lower()
+    matches = [kw for kw in KEYWORDS_SHIPPING_ASIA if kw in text]
+    print(f'Keywords encontradas: {matches}')
+    print(f'Score: {len(matches)}')
+
+s247 = Splash247Source(min_relevance=2)
+print(f'Entradas con min_relevance=2: {len(s247.fetch())}')
+
+s247_low = Splash247Source(min_relevance=1)
+print(f'Entradas con min_relevance=1: {len(s247_low.fetch())}')
+"

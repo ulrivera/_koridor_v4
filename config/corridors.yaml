@@ -1,0 +1,14 @@
+# config/corridors.yaml (lista)
+- id: china_pl
+  side_a:
+    node_id: CHN
+  side_b:
+    node_id: POL
+  type: bilateral
+  sectors:
+    - componentes_electronicos
+  horizon_types:
+    - commercial
+  pipeline: full
+  dominant_direction: a_to_b
+  notes: "Corredor piloto China-Polonia"

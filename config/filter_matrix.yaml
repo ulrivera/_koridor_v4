@@ -1,0 +1,56 @@
+data_quality:
+  min_sources_for_triangulation: 1  # Cambiado de 2 a 1 para Fase 1
+  max_std_deviation_percent: 15
+  p90_buffer_factor: 1.0
+
+hs_classification:
+  method: rule_based
+  fallback: manual_review_required
+
+corridors:
+  - id: china_pl
+    side_a: { node_id: CHN }
+    side_b: { node_id: POL }
+    type: bilateral
+    sectors: [componentes_electronicos]
+    data_quality:
+      min_sources_for_triangulation: 2
+      max_std_deviation_percent: 15
+      p90_buffer_factor: 1.0
+
+filtros:
+  regulatorio:
+    peso: 30
+  vigencia:
+    peso: 20
+    decay_classification:
+      high_min_days: 0
+      high_max_days: 30
+      medium_min_days: 31
+      medium_max_days: 90
+  logistico:
+    peso: 25
+  financiero:
+    peso: 25
+    p90_buffer: true
+
+liquidez:
+  fase_1_manual: true
+  sin_confirmacion: penalty
+
+sources:
+  structured:
+    - name: comtrade
+      type: api
+      endpoint: https://api.comtradeplus.un.org/v1/data
+    - name: yfinance_commodities
+      type: library
+      tickers: [HG=F, SI=F]
+  proxy:
+    - name: yfinance_shipping
+      type: library
+      tickers: [ZIM, SBLK]
+
+# Añadir al final del archivo
+score_minimo_ejecucion: 55
+score_sell_analysis: 40
