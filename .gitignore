@@ -35,3 +35,5 @@ dist/
 build/
 *.egg-info/structure.txt
 data/raw/
+structure.txt
+data/raw/
